@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Fin-Cloud | ห้องเรียนการเงิน (การออม)</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <!-- แถบเตือนกรณีเปิดผ่าน In-App Browser (เช่น LINE/FB/IG) -->
+  <div id="inappBanner" class="inapp-banner hidden">
+    <span>เปิดในแอปอาจค้าง แนะนำให้เปิดใน Chrome หรือ Safari</span>
+    <div class="row-gap">
+      <button id="copyLinkBtn" type="button" class="btn btn-sm">คัดลอกลิงก์</button>
+      <a id="openChromeLink" href="#" class="btn btn-sm btn-accent hidden">เปิด Chrome</a>
+    </div>
+  </div>
+
+  <main class="container">
+    <header class="card header-card">
+      <div>
+        <p class="eyebrow">Fin-Cloud • กรอบสมรรถนะการเงิน (ธปท.)</p>
+        <h1>ห้องเรียนการเงิน: การออม</h1>
+        <p class="privacy-note">
+          ความเป็นส่วนตัว: ไม่เก็บชื่อจริง อีเมล เบอร์โทร หรือเลขบัตร ใช้เพียง <strong>ชื่อเล่น</strong> และ <strong>รหัสห้อง</strong> เฉพาะเซสชันนี้
+        </p>
+      </div>
+      <nav class="mode-switch" aria-label="เลือกโหมด">
+        <button id="tabJoin" type="button" class="tab active">เข้าห้อง</button>
+        <button id="tabHost" type="button" class="tab">สร้าง/คุมห้อง</button>
+      </nav>
+    </header>
+
+    <!-- โหมด 1: ผู้เข้าร่วมเข้าห้อง -->
+    <section id="joinView" class="card">
+      <h2>เข้าห้องเรียน</h2>
+      <p class="muted">กรอกชื่อเล่นและรหัสห้อง (เช่น <code>FIN-4A9K2M</code>) ชื่อซ้ำกันในห้องเดียวกันไม่ได้ แต่คนละห้องใช้ซ้ำได้</p>
+
+      <form id="joinForm" class="stack">
+        <label class="field">
+          <span>ชื่อเล่น (ไม่ใช้ชื่อจริง)</span>
+          <input id="joinNick" type="text" maxlength="24" placeholder="เช่น น้องออม, ก้อนเมฆ" required />
+        </label>
+        <label class="field">
+          <span>รหัสห้อง (ID ห้อง)</span>
+          <input id="joinRoomCode" type="text" maxlength="14" placeholder="เช่น FIN-7X3P9Q" required />
+        </label>
+        <button type="submit" class="btn btn-primary">เข้าห้อง</button>
+      </form>
+
+      <div id="joinAlert" class="alert hidden" role="alert"></div>
+    </section>
+
+    <!-- โหมด 2: ผู้สร้างห้อง (ครู / หัวหน้าห้อง) -->
+    <section id="hostView" class="card hidden">
+      <div class="row-between">
+        <div>
+          <h2>แผงควบคุมผู้สร้างห้อง</h2>
+          <p class="muted">สุ่มรหัสห้องไม่ซ้ำ เปิด/ปิดห้อง บทเรียน และแบบทดสอบ 20 ข้อ</p>
+        </div>
+        <button id="createRoomBtn" type="button" class="btn btn-primary">+ สร้างห้องใหม่</button>
+      </div>
+
+      <div id="hostRoomPanel" class="hidden stack">
+        <div class="room-meta">
+          <div>
+            <span class="muted">รหัสห้องปัจจุบัน:</span>
+            <strong id="hostRoomCode" class="code-badge">-</strong>
+            <button id="copyRoomBtn" type="button" class="btn btn-sm">คัดลอก</button>
+          </div>
+          <span id="hostStatusBadge" class="badge">เปิดอยู่</span>
+        </div>
+
+        <div class="controls-grid">
+          <button id="toggleLockBtn" type="button" class="btn">ล็อกห้อง (ห้ามเข้า)</button>
+          <button id="toggleLessonBtn" type="button" class="btn">บทเรียนการออม: ปิดอยู่</button>
+          <button id="toggleQuizBtn" type="button" class="btn">แบบทดสอบ 20 ข้อ: ปิดอยู่</button>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="row-between">
+          <h3>ผู้เข้าร่วมในห้อง (<span id="participantCount">0</span>)</h3>
+          <span class="muted">กดลบเพื่อนำผู้ใช้ออกจากห้อง</span>
+        </div>
+        <ul id="participantList" class="participant-list"></ul>
+      </div>
+
+      <div id="hostAlert" class="alert hidden" role="alert"></div>
+    </section>
+
+    <!-- โหมด 3: ห้องเรียน & แบบทดสอบบทการออม (เมื่อผู้เข้าร่วมเข้าห้องสำเร็จ) -->
+    <section id="roomView" class="card hidden">
+      <div class="row-between wrap">
+        <div>
+          <p class="eyebrow">ห้อง <span id="activeRoomCode" class="code-inline">-</span></p>
+          <h2>สวัสดี, <span id="activeNickname">-</span></h2>
+        </div>
+        <button id="leaveRoomBtn" type="button" class="btn btn-sm">ออกจากห้อง</button>
+      </div>
+
+      <div id="roomNotice" class="alert hidden"></div>
+
+      <article id="lessonCard" class="subcard hidden">
+        <h3>บทเรียนที่ 1: การออม (Saving)</h3>
+        <p>
+          การออมคือการกันรายได้ส่วนหนึ่งไว้ล่วงหน้าก่อนใช้จ่าย เพื่อสร้างเงินสำรองฉุกเฉิน
+          ลดความเสี่ยงจากเหตุไม่คาดคิด และบรรลุเป้าหมายระยะสั้น-ยาว โดยคำนึงถึงสภาพคล่องและเงินเฟ้อ
+        </p>
+      </article>
+
+      <article id="quizCard" class="subcard hidden">
+        <div class="row-between wrap">
+          <h3>แบบทดสอบบทการออม (20 ข้อ)</h3>
+          <span id="quizScoreBadge" class="badge hidden"></span>
+        </div>
+        <form id="quizForm" class="quiz-list"></form>
+        <div class="quiz-actions">
+          <button id="submitQuizBtn" type="submit" form="quizForm" class="btn btn-primary">ส่งแบบทดสอบ</button>
+        </div>
+        <div id="quizResult" class="alert hidden"></div>
+      </article>
+    </section>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
